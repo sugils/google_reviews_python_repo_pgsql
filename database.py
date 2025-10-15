@@ -15,11 +15,11 @@ class DatabaseManager:
         try:
             self.connection_pool = psycopg2.pool.SimpleConnectionPool(
                 1, 20,
-                host=os.getenv('DB_HOST', 'localhost'),
-                database=os.getenv('DB_NAME', 'candidate_review_tracker'),
-                user=os.getenv('DB_USER', 'postgres'),
-                password=os.getenv('DB_PASSWORD', 'VDart@123'),
-                port=os.getenv('DB_PORT', '5432')
+                host=os.getenv('DB_HOST', 'aws-1-us-east-2.pooler.supabase.com'),
+                database=os.getenv('DB_NAME', 'postgres'),
+                user=os.getenv('DB_USER', 'postgres.kloixkwqgzawtsscqsic '),
+                password=os.getenv('DB_PASSWORD', 'Vdart@123'),
+                port=os.getenv('DB_PORT', '6543')
             )
             logging.info("Database connection pool created successfully")
         except Exception as e:
