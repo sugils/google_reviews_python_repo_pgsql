@@ -1,0 +1,402 @@
+@startuml VDart_Review_Tracker_ERD
+
+!define ENTITY(name) entity name
+!define PRIMARY_KEY(x) <b><color:#b8860b><&key> x</color></b>
+!define FOREIGN_KEY(x) <color:#aaaaaa><&arrow-right> x</color>
+!define COLUMN(x) <color:#efefef><&media-record> x</color>
+
+' Core Master Data Tables
+ENTITY(geo_locations) {
+  PRIMARY_KEY(geo_id : serial)
+  --
+  COLUMN(geo_code : varchar(10))
+  COLUMN(geo_name : varchar(100))
+  COLUMN(country_name : varchar(100))
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(business_units) {
+  PRIMARY_KEY(bu_id : serial)
+  --
+  COLUMN(bu_code : varchar(20))
+  COLUMN(bu_name : varchar(100))
+  COLUMN(description : text)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(business_functions) {
+  PRIMARY_KEY(bf_id : serial)
+  --
+  COLUMN(bf_code : varchar(20))
+  COLUMN(bf_name : varchar(100))
+  COLUMN(description : text)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(industries) {
+  PRIMARY_KEY(industry_id : serial)
+  --
+  COLUMN(industry_code : varchar(20))
+  COLUMN(industry_name : varchar(100))
+  COLUMN(description : text)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(job_titles) {
+  PRIMARY_KEY(job_title_id : serial)
+  --
+  COLUMN(title_code : varchar(50))
+  COLUMN(title_name : varchar(200))
+  COLUMN(category : varchar(100))
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(skills) {
+  PRIMARY_KEY(skill_id : serial)
+  --
+  COLUMN(skill_code : varchar(50))
+  COLUMN(skill_name : varchar(100))
+  COLUMN(skill_category : varchar(50))
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(clients) {
+  PRIMARY_KEY(client_id : serial)
+  --
+  COLUMN(client_code : varchar(50))
+  COLUMN(client_name : varchar(200))
+  COLUMN(industry_type : varchar(100))
+  FOREIGN_KEY(geo_id : integer)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+ENTITY(teams) {
+  PRIMARY_KEY(team_id : serial)
+  --
+  COLUMN(team_code : varchar(20))
+  COLUMN(team_name : varchar(100))
+  FOREIGN_KEY(bu_id : integer)
+  FOREIGN_KEY(bf_id : integer)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+}
+
+' User Management
+ENTITY(users) {
+  PRIMARY_KEY(user_id : serial)
+  --
+  COLUMN(user_name : varchar(100))
+  COLUMN(user_email : varchar(255))
+  COLUMN(employee_id : varchar(50))
+  COLUMN(password_hash : text)
+  COLUMN(role : varchar(20))
+  FOREIGN_KEY(bu_id : integer)
+  FOREIGN_KEY(bf_id : integer)
+  FOREIGN_KEY(team_id : integer)
+  FOREIGN_KEY(geo_id : integer)
+  COLUMN(lead_recruiter : varchar(100))
+  COLUMN(manager_employee_id : varchar(50))
+  COLUMN(phone_number : varchar(20))
+  COLUMN(profile_picture_url : text)
+  COLUMN(is_active : boolean)
+  COLUMN(last_login_at : timestamp)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+  COLUMN(signature_html : text)
+  COLUMN(signature_created_at : timestamp)
+  COLUMN(signature_updated_at : timestamp)
+}
+
+ENTITY(user_signatures) {
+  PRIMARY_KEY(signature_id : serial)
+  --
+  FOREIGN_KEY(user_id : integer)
+  COLUMN(signature_name : varchar(100))
+  COLUMN(signature_html : text)
+  COLUMN(is_default : boolean)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+}
+
+ENTITY(user_activity_logs) {
+  PRIMARY_KEY(log_id : serial)
+  --
+  FOREIGN_KEY(user_id : integer)
+  COLUMN(activity_type : varchar(100))
+  COLUMN(activity_description : text)
+  COLUMN(additional_data : jsonb)
+  COLUMN(ip_address : inet)
+  COLUMN(user_agent : text)
+  COLUMN(created_at : timestamp)
+}
+
+' Email Templates
+ENTITY(email_templates) {
+  PRIMARY_KEY(template_id : serial)
+  --
+  COLUMN(template_name : varchar(200))
+  COLUMN(template_code : varchar(50))
+  COLUMN(template_subject : text)
+  COLUMN(template_body : text)
+  FOREIGN_KEY(geo_id : integer)
+  FOREIGN_KEY(bf_id : integer)
+  FOREIGN_KEY(bu_id : integer)
+  COLUMN(google_review_link : text)
+  COLUMN(template_type : varchar(50))
+  COLUMN(available_placeholders : text)
+  COLUMN(is_active : boolean)
+  COLUMN(is_default : boolean)
+  FOREIGN_KEY(created_by : integer)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+}
+
+' Candidate/Paperwork Details
+ENTITY(paperworkdetails) {
+  PRIMARY_KEY(id : serial)
+  --
+  COLUMN(cfirstname : varchar(100))
+  COLUMN(clastname : varchar(100))
+  COLUMN(cemail : varchar(255))
+  COLUMN(cmobilenumber : varchar(15))
+  COLUMN(cdob : date)
+  COLUMN(clinkedinurl : varchar(500))
+  COLUMN(ceipalid : varchar(100))
+  COLUMN(clocation : varchar(255))
+  COLUMN(chomeaddress : text)
+  COLUMN(cssn : varchar(4))
+  COLUMN(cwork_authorization_status : varchar(50))
+  COLUMN(cv_validate_status : varchar(50))
+  COLUMN(ccertifications : text)
+  COLUMN(has_certifications : varchar(3))
+  COLUMN(coverall_experience : varchar(50))
+  COLUMN(crecent_job_title : varchar(200))
+  COLUMN(ccandidate_source : varchar(100))
+  COLUMN(cresume_attached : varchar(3))
+  COLUMN(cphoto_id_attached : varchar(3))
+  COLUMN(cwa_attached : varchar(3))
+  COLUMN(cany_other_specify : text)
+  COLUMN(employer_own_corporation : varchar(3))
+  COLUMN(employer_corporation_name : varchar(200))
+  COLUMN(fed_id_number : varchar(100))
+  COLUMN(contact_person_name : varchar(100))
+  COLUMN(contact_person_designation : varchar(100))
+  COLUMN(contact_person_address : text)
+  COLUMN(contact_person_phone_number : varchar(15))
+  COLUMN(contact_person_extension_number : varchar(15))
+  COLUMN(contact_person_email_id : varchar(255))
+  COLUMN(recruiter_name : varchar(200))
+  COLUMN(benchsale_recruiter_name : varchar(100))
+  COLUMN(benchsale_recruiter_phone_number : varchar(15))
+  COLUMN(benchsale_recruiter_email_id : varchar(255))
+  COLUMN(delivery_manager : varchar(100))
+  COLUMN(delivery_account_lead : varchar(100))
+  COLUMN(team_lead : varchar(100))
+  COLUMN(associate_team_lead : varchar(100))
+  COLUMN(client_account_lead : varchar(100))
+  COLUMN(client_partner : varchar(255))
+  COLUMN(associate_director_delivery : varchar(100))
+  COLUMN(pt_support : varchar(100))
+  COLUMN(pt_ownership : varchar(100))
+  FOREIGN_KEY(client_id : integer)
+  COLUMN(client : varchar(200))
+  COLUMN(client_manager : varchar(100))
+  COLUMN(client_manager_email_id : varchar(255))
+  COLUMN(end_client : varchar(200))
+  FOREIGN_KEY(geo_id : integer)
+  COLUMN(geo : varchar(100))
+  FOREIGN_KEY(bu_id : integer)
+  COLUMN(business_unit : varchar(100))
+  FOREIGN_KEY(bf_id : integer)
+  COLUMN(entity : varchar(100))
+  FOREIGN_KEY(job_title_id : integer)
+  COLUMN(job_title : varchar(200))
+  COLUMN(job_code : varchar(100))
+  FOREIGN_KEY(primary_skill_id : integer)
+  COLUMN(primary_skill : varchar(100))
+  FOREIGN_KEY(secondary_skill_id : integer)
+  COLUMN(secondary_skill : varchar(100))
+  COLUMN(experience_in_expertise_role : varchar(100))
+  FOREIGN_KEY(industry_id : integer)
+  COLUMN(industry : varchar(100))
+  COLUMN(business_track : varchar(100))
+  COLUMN(project_location : varchar(200))
+  COLUMN(start_date : date)
+  COLUMN(end_date : date)
+  COLUMN(duration : varchar(100))
+  COLUMN(term : varchar(10))
+  COLUMN(payrate : varchar(100))
+  COLUMN(clientrate : varchar(100))
+  COLUMN(margin : varchar(100))
+  COLUMN(benifits : text)
+  COLUMN(vendor_fee : varchar(100))
+  COLUMN(payment_term : varchar(100))
+  COLUMN(margin_deviation_approval : varchar(3))
+  COLUMN(margin_deviation_reason : text)
+  COLUMN(ratecard_adherence : varchar(3))
+  COLUMN(ratecard_deviation_reason : text)
+  COLUMN(ratecard_deviation_approved : varchar(3))
+  COLUMN(payment_term_approval : varchar(3))
+  COLUMN(payment_term_deviation_reason : text)
+  COLUMN(coe_non_coe : varchar(10))
+  COLUMN(type : varchar(100))
+  COLUMN(status : varchar(50))
+  COLUMN(reason : text)
+  COLUMN(plc_code : varchar(255))
+  COLUMN(plc_updated_at : timestamp)
+  COLUMN(plc_updated_by : varchar(255))
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+  COLUMN(submittedby : varchar(200))
+  COLUMN(pwcode : varchar(255))
+}
+
+' Review System
+ENTITY(review_tickets) {
+  PRIMARY_KEY(ticket_id : serial)
+  --
+  COLUMN(ticket_number : varchar(50))
+  FOREIGN_KEY(candidate_id : integer)
+  FOREIGN_KEY(recruiter_id : integer)
+  FOREIGN_KEY(template_id : integer)
+  FOREIGN_KEY(geo_id : integer)
+  FOREIGN_KEY(bf_id : integer)
+  COLUMN(email_template_used : varchar(200))
+  COLUMN(recruiter_signature : text)
+  COLUMN(email_sent_to : varchar(255))
+  COLUMN(email_cc : varchar(255))
+  COLUMN(email_sent_at : timestamp)
+  COLUMN(review_request_date : date)
+  COLUMN(review_due_date : date)
+  COLUMN(reminder_sent_count : integer)
+  COLUMN(last_reminder_sent_at : timestamp)
+  COLUMN(ticket_status : varchar(50))
+  COLUMN(priority : varchar(20))
+  COLUMN(notes : text)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+  COLUMN(last_24hr_reminder_sent_at : timestamp)
+  FOREIGN_KEY(updated_by : integer)
+  COLUMN(review_received_at : timestamp)
+  COLUMN(closed_at : timestamp)
+}
+
+ENTITY(review_details) {
+  PRIMARY_KEY(review_id : serial)
+  --
+  FOREIGN_KEY(ticket_id : integer)
+  COLUMN(review_received_date : date)
+  COLUMN(review_message : text)
+  COLUMN(review_stars : integer)
+  COLUMN(review_platform : varchar(50))
+  COLUMN(review_url : text)
+  COLUMN(review_screenshot_path : text)
+  COLUMN(additional_documents_path : text)
+  COLUMN(sentiment_score : numeric(3,2))
+  COLUMN(review_category : varchar(100))
+  COLUMN(keywords_extracted : text)
+  COLUMN(is_verified : boolean)
+  FOREIGN_KEY(verified_by : integer)
+  COLUMN(verified_at : timestamp)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+}
+
+ENTITY(ticket_status_history) {
+  PRIMARY_KEY(history_id : serial)
+  --
+  FOREIGN_KEY(ticket_id : integer)
+  COLUMN(old_status : varchar(50))
+  COLUMN(new_status : varchar(50))
+  FOREIGN_KEY(updated_by : integer)
+  COLUMN(notes : text)
+  COLUMN(updated_at : timestamp)
+}
+
+' Comments System
+ENTITY(candidate_comments) {
+  PRIMARY_KEY(comment_id : serial)
+  --
+  FOREIGN_KEY(candidate_id : integer)
+  FOREIGN_KEY(recruiter_id : integer)
+  COLUMN(comment_text : text)
+  COLUMN(comment_reason : varchar(100))
+  COLUMN(comment_type : varchar(50))
+  FOREIGN_KEY(related_ticket_id : integer)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+}
+
+' Reminder System
+ENTITY(unrequested_reminders_log) {
+  PRIMARY_KEY(log_id : serial)
+  --
+  FOREIGN_KEY(recruiter_id : integer)
+  COLUMN(candidate_ids : jsonb)
+  COLUMN(reminder_sent_at : timestamp)
+  COLUMN(candidate_count : integer)
+  COLUMN(reminder_type : varchar(50))
+  COLUMN(email_content : jsonb)
+  COLUMN(is_active : boolean)
+  COLUMN(created_at : timestamp)
+  COLUMN(updated_at : timestamp)
+}
+
+' Relationships
+geo_locations ||--o{ clients
+geo_locations ||--o{ users
+geo_locations ||--o{ email_templates
+geo_locations ||--o{ paperworkdetails
+geo_locations ||--o{ review_tickets
+
+business_units ||--o{ teams
+business_units ||--o{ users
+business_units ||--o{ email_templates
+business_units ||--o{ paperworkdetails
+
+business_functions ||--o{ teams
+business_functions ||--o{ users
+business_functions ||--o{ email_templates
+business_functions ||--o{ paperworkdetails
+business_functions ||--o{ review_tickets
+
+industries ||--o{ paperworkdetails
+job_titles ||--o{ paperworkdetails
+
+skills ||--o{ paperworkdetails : primary_skill
+skills ||--o{ paperworkdetails : secondary_skill
+
+clients ||--o{ paperworkdetails
+
+teams ||--o{ users
+
+users ||--o{ user_signatures
+users ||--o{ user_activity_logs
+users ||--o{ email_templates : created_by
+users ||--o{ review_tickets : recruiter_id
+users ||--o{ review_tickets : updated_by
+users ||--o{ review_details : verified_by
+users ||--o{ ticket_status_history : updated_by
+users ||--o{ candidate_comments : recruiter_id
+users ||--o{ unrequested_reminders_log : recruiter_id
+
+email_templates ||--o{ review_tickets
+
+paperworkdetails ||--o{ review_tickets
+paperworkdetails ||--o{ candidate_comments
+
+review_tickets ||--o{ review_details
+review_tickets ||--o{ ticket_status_history
+review_tickets ||--o{ candidate_comments : related_ticket
+
+@enduml

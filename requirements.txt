@@ -1,0 +1,35 @@
+# Core Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# CORS Support
+Flask-CORS==4.0.0
+
+# Database
+psycopg2-binary==2.9.9
+
+# Authentication
+PyJWT==2.8.0
+
+# Background Tasks/Scheduling
+APScheduler==3.10.4
+
+# Date/Time Utilities
+python-dateutil==2.9.0
+
+# Additional utilities (if you use them elsewhere)
+python-dotenv==1.0.0  # For environment variables
+gunicorn==21.2.0      # For production WSGI server (alternative to Passenger)
+
+# Security (optional but recommended)
+cryptography==41.0.7  # For enhanced JWT security
+
+
+Flask==2.3.3
+Flask-CORS==4.0.0
+psycopg2-binary==2.9.9
+PyJWT==2.8.0
+APScheduler==3.10.4
+python-dateutil==2.9.0
+python-dotenv==1.0.0
+cryptography==41.0.7
